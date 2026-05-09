@@ -1,0 +1,310 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section-padding" style="min-height:100vh;padding-top:120px;padding-bottom:60px;">
+  <div class="glass-panel animate-on-scroll chat-layout-shell">
+    <aside class="chat-sidebar">
+      <div class="chat-sidebar-header">
+        <h3 style="margin:0;">Document Context</h3>
+        <p style="color:var(--text-muted);font-size:.88rem;margin:.55rem 0 0;">Pick saved files or upload a new main file when you want document-based answers. Leave everything unselected when you want help on any study topic globally.</p>
+      </div>
+
+      <div class="chat-upload-wrap">
+        <label class="chat-upload-label" for="chatFile">
+          <i class="fas fa-paperclip" style="margin-right:.45rem;"></i>Upload Main File
+        </label>
+        <input type="file" id="chatFile" accept=".pdf,.png,.jpg,.jpeg,.docx,.txt,.md" style="display:none;">
+        <span id="chatFileName" class="chat-file-name">No new file selected</span>
+      </div>
+
+      <div class="chat-sidebar-docs">
+        <p class="vault-doc-help" style="margin-bottom:.8rem;">Saved files. Select them only when you want the answer grounded in those documents. If nothing is selected, the tutor helps globally on any topic.</p>
+        <div class="vault-doc-panel chat-doc-panel">
+          {% for doc in documents %}
+          <label class="vault-doc-option chat-doc-option">
+            <input type="checkbox" name="chat_document_ids" value="{{ doc.id }}">
+            <span>
+              <span class="vault-doc-name">{{ doc.filename }}</span>
+              <span class="vault-doc-meta">
+                {% if doc.embedding_status == 'indexed' %}
+                  Indexed for RAG · {{ doc.chunk_count }} chunks
+                {% elif doc.embedding_status == 'processing' %}
+                  Indexing in progress
+                {% elif doc.embedding_status == 'error' %}
+                  Indexing failed, direct text fallback only
+                {% else %}
+                  Pending indexing, direct text fallback only
+                {% endif %}
+              </span>
+            </span>
+          </label>
+          {% else %}
+          <div class="vault-doc-empty">No saved documents yet.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </aside>
+
+    <div class="chat-main">
+      <div class="chat-main-header">
+        <div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--accent-cyan),var(--accent-indigo));display:flex;justify-content:center;align-items:center;">
+          <i class="fas fa-robot" style="color:white;font-size:1.5rem;"></i>
+        </div>
+        <div style="flex:1;">
+          <h3 style="margin:0;">AI Tutor Agent</h3>
+          <p style="color:var(--accent-cyan);font-size:.85rem;margin:.2rem 0 0;">
+            Uses
+            <span id="docCountBadge" style="background:rgba(6,182,212,.2);padding:2px 8px;border-radius:10px;font-weight:600;">
+              {{ documents|selectattr('embedding_status','equalto','indexed')|list|length }}
+            </span>
+            indexed document(s) when selected, otherwise it replies with global AI help for students.
+          </p>
+        </div>
+      </div>
+
+      <div id="chatBox" class="chat-box">
+        <div class="bot-msg">
+          <p>Select documents on the left for document-grounded answers. If you leave them unselected, I will help globally on any study topic.</p>
+          <p style="margin-top:.55rem;font-size:.9rem;color:var(--text-muted);">
+            {% if documents|selectattr('embedding_status','equalto','indexed')|list|length > 0 %}
+              You currently have <strong>{{ documents|selectattr('embedding_status','equalto','indexed')|list|length }}</strong> indexed document(s) available for selection.
+            {% else %}
+              No indexed documents yet. You can still upload a file on the left or just ask for global student help.
+            {% endif %}
+          </p>
+        </div>
+      </div>
+
+      <div class="chat-input-bar">
+        <input type="text" id="queryInput" class="input-area" style="margin:0;flex:1;border-radius:30px;padding:1rem 1.5rem;" placeholder="Ask any study question, or select documents for document-based help..." onkeypress="if(event.key==='Enter')sendMessage()">
+        <button class="btn-primary" style="border-radius:50%;width:52px;height:52px;padding:0;display:flex;justify-content:center;align-items:center;" onclick="sendMessage()">
+          <i class="fas fa-paper-plane"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.chat-layout-shell {
+  max-width:1220px;
+  margin:0 auto;
+  display:grid;
+  grid-template-columns:320px 1fr;
+  overflow:hidden;
+  min-height:780px;
+}
+.chat-sidebar {
+  border-right:1px solid rgba(255,255,255,.06);
+  background:rgba(0,0,0,.18);
+  padding:1.5rem;
+  display:flex;
+  flex-direction:column;
+  gap:1.2rem;
+}
+.chat-sidebar-header {
+  padding-bottom:.25rem;
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+.chat-upload-wrap {
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:12px;
+  padding:1rem;
+  display:flex;
+  flex-direction:column;
+  gap:.65rem;
+}
+.chat-upload-label {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:.8rem 1rem;
+  border-radius:10px;
+  background:linear-gradient(135deg,var(--accent-cyan),var(--accent-indigo));
+  color:white;
+  cursor:pointer;
+  font-weight:600;
+}
+.chat-file-name {
+  color:var(--text-muted);
+  font-size:.82rem;
+  line-height:1.45;
+  word-break:break-word;
+}
+.chat-sidebar-docs {
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  flex:1;
+}
+.chat-doc-panel {
+  margin-top:0;
+  max-height:none;
+  flex:1;
+}
+.chat-doc-option {
+  padding:.8rem .9rem;
+}
+.chat-main {
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+}
+.chat-main-header {
+  background:rgba(0,0,0,.3);
+  padding:1.5rem;
+  border-bottom:1px solid rgba(255,255,255,.05);
+  display:flex;
+  align-items:center;
+  gap:1rem;
+}
+.chat-box {
+  flex:1;
+  padding:2rem;
+  overflow-y:auto;
+  display:flex;
+  flex-direction:column;
+  gap:1rem;
+}
+.chat-input-bar {
+  padding:1.5rem;
+  background:rgba(0,0,0,.2);
+  border-top:1px solid rgba(255,255,255,.05);
+  display:flex;
+  gap:1rem;
+}
+.bot-msg {
+  align-self:flex-start;
+  max-width:85%;
+  background:rgba(30,41,59,.8);
+  padding:1rem 1.5rem;
+  border-radius:20px;
+  border-bottom-left-radius:0;
+}
+.bot-msg p { margin:0; }
+.user-msg {
+  align-self:flex-end;
+  max-width:80%;
+  background:linear-gradient(135deg,var(--accent-cyan),var(--accent-indigo));
+  padding:1rem 1.5rem;
+  border-radius:20px;
+  border-bottom-right-radius:0;
+  color:white;
+}
+.source-badge {
+  display:inline-block;
+  font-size:.75rem;
+  padding:2px 10px;
+  border-radius:12px;
+  margin-bottom:.5rem;
+  font-weight:600;
+}
+.online-offer-btn {
+  background:linear-gradient(135deg,#6366f1,#8b5cf6);
+  color:white;
+  border:none;
+  padding:.6rem 1.2rem;
+  border-radius:20px;
+  cursor:pointer;
+  font-size:.85rem;
+  font-family:inherit;
+  margin-top:.5rem;
+  transition:all .2s;
+}
+.online-offer-btn:hover {
+  transform:scale(1.05);
+  box-shadow:0 4px 15px rgba(99,102,241,.3);
+}
+
+@media (max-width: 980px) {
+  .chat-layout-shell {
+    grid-template-columns:1fr;
+  }
+  .chat-sidebar {
+    border-right:none;
+    border-bottom:1px solid rgba(255,255,255,.06);
+  }
+  .chat-doc-panel {
+    max-height:260px;
+  }
+}
+</style>
+
+<script>
+document.getElementById('chatFile').addEventListener('change', function(e) {
+  const name = e.target.files[0] ? e.target.files[0].name : 'No new file selected';
+  document.getElementById('chatFileName').innerText = name;
+});
+
+async function sendMessage(forceOnline) {
+  const input = document.getElementById('queryInput');
+  const q = input.value.trim();
+  const chatBox = document.getElementById('chatBox');
+  const selectedDocIds = Array.from(document.querySelectorAll('input[name="chat_document_ids"]:checked')).map((inputEl) => inputEl.value);
+  const uploadedFile = document.getElementById('chatFile').files[0];
+  const usingManualDocs = selectedDocIds.length > 0 || uploadedFile;
+
+  if (!q) return;
+
+  const userDiv = document.createElement('div');
+  userDiv.className = 'user-msg';
+  userDiv.innerHTML = `<p>${q}</p>`;
+  chatBox.appendChild(userDiv);
+  input.value = '';
+  chatBox.scrollTop = chatBox.scrollHeight;
+
+  const loadDiv = document.createElement('div');
+  loadDiv.className = 'bot-msg';
+  loadDiv.style.color = 'var(--text-muted)';
+  const loadingText = usingManualDocs ? 'Searching the files selected on the left...' : 'Using global AI knowledge...';
+  loadDiv.innerHTML = `<p><i class="fas fa-search fa-fade" style="margin-right:.5rem;"></i>${loadingText}</p>`;
+  chatBox.appendChild(loadDiv);
+  chatBox.scrollTop = chatBox.scrollHeight;
+
+  try {
+    const fd = new FormData();
+    fd.append('query', q);
+    selectedDocIds.forEach((docId) => fd.append('document_ids', docId));
+    if (uploadedFile) fd.append('file', uploadedFile);
+
+    let res = await fetch('/api/query', {
+      method: 'POST',
+      body: fd
+    });
+    let data = await res.json();
+    chatBox.removeChild(loadDiv);
+
+    const source = data.source || 'general';
+    const sourceLabels = {
+      'documents': { text: 'From your documents', color: 'rgba(16,185,129,.2)', textColor: '#10B981' },
+      'wikipedia': { text: 'General topic context', color: 'rgba(99,102,241,.2)', textColor: '#8b5cf6' },
+      'general':   { text: 'General knowledge', color: 'rgba(251,191,36,.2)', textColor: '#f59e0b' }
+    };
+    const badge = sourceLabels[source] || sourceLabels['general'];
+
+    const botDiv = document.createElement('div');
+    botDiv.className = 'bot-msg';
+
+    let badgeHtml = `<span class="source-badge" style="background:${badge.color};color:${badge.textColor};">${badge.text}</span><br>`;
+    let contentHtml = marked.parse(data.response || data.error || 'No response');
+
+    botDiv.innerHTML = badgeHtml + contentHtml;
+    chatBox.appendChild(botDiv);
+    chatBox.scrollTop = chatBox.scrollHeight;
+  } catch (e) {
+    chatBox.removeChild(loadDiv);
+    const errDiv = document.createElement('div');
+    errDiv.className = 'bot-msg';
+    errDiv.innerHTML = '<p style="color:#ef4444;">Error connecting to the tutor. Please try again.</p>';
+    chatBox.appendChild(errDiv);
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  let pipelineData = localStorage.getItem('edumind_pipeline_data');
+  if (pipelineData) {
+    document.getElementById('queryInput').value = "I have this extracted study material. Help me work through it:\n\n" + pipelineData.substring(0, 500) + "...";
+  }
+});
+</script>
+{% endblock %}

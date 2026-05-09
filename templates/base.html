@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduMind360 - AI Study Assistant</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Marked.js for Markdown Rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- PDF Export Script -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="glass-panel" style="border-radius: 0; border: none; border-bottom: 1px solid rgba(255,255,255,0.05);">
+        <div class="brand">EduMind360</div>
+        <ul>
+            <li><a href="/">Home</a></li>
+            {% if current_user.is_authenticated %}
+            <li><a href="/dashboard">Dashboard</a></li>
+            <li><a href="/documents">My Documents</a></li>
+            <li><a href="/extract_page">Extract</a></li>
+            <li><a href="/quiz_page">Quiz</a></li>
+            <li><a href="/planner_page">Planner</a></li>
+            <li><a href="/chat">AI Tutor</a></li>
+            <li><a href="/logout" style="color:var(--accent-cyan); font-weight:bold;">Logout</a></li>
+            {% else %}
+            <li><a href="/login" style="color:var(--accent-cyan); font-weight:bold;">Login</a></li>
+            <li><a href="/signup" class="btn-primary" style="padding: 0.5rem 1.5rem;">Sign Up</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div style="position:fixed; top:80px; right:20px; z-index:9999;">
+          {% for category, message in messages %}
+            <div class="glass-panel" style="padding: 1rem 2rem; margin-bottom: 1rem; border-left: 4px solid var(--accent-cyan);">
+              {{ message }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}
+    {% endblock content %}
+
+    <footer class="section-padding" style="background:#050B14; margin-top: 5rem; text-align: center;">
+        <div class="brand" style="font-size: 2rem; margin-bottom: 2rem;">EduMind360</div>
+        <p style="color: var(--text-muted);">Empowering students everywhere with AI.</p>
+        <div style="margin-top: 2rem;">
+            <a href="#" style="color: var(--text-muted); margin: 0 1rem;"><i class="fab fa-twitter size-2x"></i></a>
+            <a href="#" style="color: var(--text-muted); margin: 0 1rem;"><i class="fab fa-github size-2x"></i></a>
+        </div>
+    </footer>
+
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

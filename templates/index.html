@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Massive Hero Section -->
+<section class="hero" style="min-height: 100vh; padding-top: 150px; background: radial-gradient(circle at center, rgba(30,41,59,1) 0%, rgba(15,23,42,1) 100%);">
+  <div class="floating-orb orb-1"></div>
+  <div class="floating-orb orb-2"></div>
+  <div class="hero-content animate-on-scroll" style="max-width: 1000px; text-align: center;">
+      <div style="margin-bottom: 2rem; display:inline-block; padding: 0.5rem 1rem; background: rgba(6, 182, 212, 0.1); border: 1px solid var(--accent-cyan); border-radius: 30px; color: var(--accent-cyan); font-weight: 600;">
+          🚀 EduMind360 Production Release is Live!
+      </div>
+      <h1 style="font-size: 5rem;">Next-Generation Autonomous Study Agents</h1>
+      <p style="font-size: 1.4rem; margin-bottom: 3rem; color: var(--text-muted); line-height: 1.6;">
+          An advanced, multi-agent AI architecture designed to completely automate academic recovery. Upload your test performance, and let our swarm of OpenRouter-powered Large Language Models extract your weaknesses, construct dynamic quizzes, and engineer a custom syllabus just for you.
+      </p>
+      
+      {% if current_user.is_authenticated %}
+      <a href="/dashboard" class="btn-primary" style="margin-right:1rem; padding: 1.2rem 3rem; font-size: 1.2rem; display: inline-block;">Welcome Back, {{ current_user.username }} → Dashboard</a>
+      {% else %}
+      <a href="/signup" class="btn-primary" style="margin-right:1rem; padding: 1.2rem 4rem; font-size: 1.2rem; display: inline-block;">Get Started for Free</a>
+      <a href="/login" class="btn-primary" style="background: transparent; border: 2px solid rgba(255,255,255,0.2); color: white; padding: 1.2rem 4rem; font-size: 1.2rem; display: inline-block;">Login to Workspace</a>
+      {% endif %}
+  </div>
+</section>
+
+<!-- Trust Badges Section -->
+<section class="section-padding" style="background: rgba(0,0,0,0.5); padding: 4rem 5%;">
+    <div class="animate-on-scroll" style="text-align: center;">
+        <p style="color: var(--text-muted); font-size: 1.2rem; margin-bottom: 2rem; text-transform: uppercase; letter-spacing: 2px;">Powered By Enterprise Grade Technologies</p>
+        <div style="display: flex; justify-content: center; gap: 4rem; flex-wrap: wrap; opacity: 0.6; align-items: center;">
+            <i class="fab fa-python size-3x" style="font-size: 3rem; color: #4B8BBE;"></i>
+            <h3 style="margin: 0; font-family: monospace; font-size: 2rem;">Flask</h3>
+            <h3 style="margin: 0; font-family: monospace; font-size: 2rem;">Waitress WSGI</h3>
+            <h3 style="margin: 0; font-family: monospace; font-size: 2rem;">SQLite3</h3>
+            <h3 style="margin: 0; font-family: monospace; font-size: 2rem;">Groq + RAG</h3>
+        </div>
+    </div>
+</section>
+
+<!-- Detailed Project Architecture Block -->
+<section class="section-padding" style="max-width: 1200px; margin: auto;">
+  <div class="content-block animate-on-scroll">
+      <div class="content-text">
+          <p style="color: var(--accent-cyan); font-weight: bold; letter-spacing: 1px; margin-bottom: 1rem;">SYSTEM ARCHITECTURE</p>
+          <h2 style="font-size: 3rem; margin-bottom: 1.5rem; line-height: 1.2;">How EduMind360 Orchestrates Autonomous Intelligence</h2>
+          <p>The core of the EduMind360 project isn't just a simple chatbot. It is a multi-agent orchestration engine driven by Python and Flask. When a user interacts with the system, their data is piped seamlessly into the OpenRouter ecosystem using highly constrained system instructions.</p>
+          <p style="margin-top: 1rem;">These prompts force the Meta Llama 3.2 3B model to act within very specific silos: Data Extraction, Quiz Engineering, and Schedule Production. The results are parsed via `marked.js` to render flawless HTML inside the browser, while `SQLAlchemy` ensures relational safety for long-term data storage.</p>
+          
+          <ul style="list-style: none; margin-top: 2rem;">
+              <li style="margin-bottom: 1rem; font-size: 1.1rem;"><i class="fas fa-microchip" style="color: var(--accent-cyan); margin-right: 10px;"></i> Advanced NLP Report Parsing Matrix</li>
+              <li style="margin-bottom: 1rem; font-size: 1.1rem;"><i class="fas fa-lock" style="color: var(--accent-cyan); margin-right: 10px;"></i> Flask-Login Session Authentication</li>
+              <li style="margin-bottom: 1rem; font-size: 1.1rem;"><i class="fas fa-code-branch" style="color: var(--accent-cyan); margin-right: 10px;"></i> Concurrent WSGI Delivery via Waitress</li>
+          </ul>
+      </div>
+      <div class="content-img glass-panel" style="padding: 10px;">
+          <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" alt="Tech Architecture" style="border-radius:10px;">
+      </div>
+  </div>
+</section>
+
+<!-- Deep Dive into the 4 Agents (Massive Section) -->
+<section class="section-padding" style="background: rgba(30,41,59,0.3); border-top: 1px solid rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.05);">
+  <div style="max-width: 1200px; margin: auto; text-align: center;">
+      <h2 class="section-title animate-on-scroll" style="font-size: 3.5rem; margin-bottom: 1rem;">The 4 Pillars of Learning</h2>
+      <p style="color: var(--text-muted); font-size: 1.2rem; max-width: 800px; margin: auto; margin-bottom: 4rem;">We have decentralized the AI workload into four incredibly focused agents. Instead of giving you a massive wall of text, each agent handles one explicit, highly actionable academic task.</p>
+      
+      <div class="features-grid" style="gap: 3rem;">
+          
+          <div class="feature-card glass-panel animate-on-scroll" style="text-align: left; padding: 3rem;">
+              <i class="fas fa-file-contract size-3x" style="color: var(--accent-cyan); margin-bottom: 1.5rem; font-size: 3rem;"></i>
+              <h3 style="font-size: 2rem; margin-bottom: 1rem;">1. Data Extraction</h3>
+              <p style="color: var(--text-muted); line-height: 1.6; margin-bottom: 1.5rem;">Upload raw PDF text or unstructured grading rubrics. The extraction agent processes the noise and returns an absolute truth output: Your exact numerical marks alongside mathematically deduced strong and weak topical areas.</p>
+              <a href="/extract_page" style="color: var(--accent-cyan); font-weight: bold;">Experience the Extractor →</a>
+          </div>
+
+          <div class="feature-card glass-panel animate-on-scroll" style="text-align: left; padding: 3rem; transition-delay: 0.1s;">
+              <i class="fas fa-vial size-3x" style="color: var(--accent-indigo); margin-bottom: 1.5rem; font-size: 3rem;"></i>
+              <h3 style="font-size: 2rem; margin-bottom: 1rem;">2. Quiz Generation</h3>
+              <p style="color: var(--text-muted); line-height: 1.6; margin-bottom: 1.5rem;">Why search online for generic quizzes? By piping output directly from the Extraction Agent, our secondary LLM generates highly contextual multiple-choice queries specifically attacking the areas you failed in the past.</p>
+              <a href="/quiz_page" style="color: var(--accent-indigo); font-weight: bold;">Generate a Custom Quiz →</a>
+          </div>
+
+          <div class="feature-card glass-panel animate-on-scroll" style="text-align: left; padding: 3rem; transition-delay: 0.2s;">
+              <i class="fas fa-project-diagram size-3x" style="color: #FF0055; margin-bottom: 1.5rem; font-size: 3rem;"></i>
+              <h3 style="font-size: 2rem; margin-bottom: 1rem;">3. Syllabus Engineering</h3>
+              <p style="color: var(--text-muted); line-height: 1.6; margin-bottom: 1.5rem;">The third agent is your project manager. It constructs multi-day timelines breaking down enormous, overwhelming topical studies into micro-sized daily learning quotas. Stop cramming, start strategizing.</p>
+              <a href="/planner_page" style="color: #FF0055; font-weight: bold;">View the Study Planner →</a>
+          </div>
+
+          <div class="feature-card glass-panel animate-on-scroll" style="text-align: left; padding: 3rem; transition-delay: 0.3s;">
+              <i class="fas fa-user-astronaut size-3x" style="color: #10B981; margin-bottom: 1.5rem; font-size: 3rem;"></i>
+              <h3 style="font-size: 2rem; margin-bottom: 1rem;">4. Semantic Realtime Tutor</h3>
+              <p style="color: var(--text-muted); line-height: 1.6; margin-bottom: 1.5rem;">Finally, when you hit a brick wall, launch our Query Terminal. This agent acts as a classic Socratic tutor, delivering instantaneous, rich-markdown answers and conversational thread following without any lag.</p>
+              <a href="/chat" style="color: #10B981; font-weight: bold;">Launch the Tutor Chat →</a>
+          </div>
+
+      </div>
+  </div>
+</section>
+
+<!-- Massive Blog & Educational Research Section -->
+<section class="section-padding" style="max-width: 1400px; margin: auto;">
+    <div style="text-align: center; margin-bottom: 5rem;">
+        <h2 class="section-title animate-on-scroll" style="margin-bottom: 1rem; font-size: 3.5rem;">Deep Research & Project Blogs</h2>
+        <p style="color: var(--text-muted); font-size: 1.2rem;">Internal documentation, academic research, and engineering philosophies driving EduMind360.</p>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 3rem;">
+        
+        <!-- Blog 1 -->
+        <article class="glass-panel animate-on-scroll" style="overflow: hidden; border-radius: 20px;">
+            <div style="height: 250px; background: url('https://images.unsplash.com/photo-1517694712202-14dd9538aa97?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80') center/cover;"></div>
+            <div style="padding: 2.5rem;">
+                <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                    <span style="background: rgba(6, 182, 212, 0.2); color: var(--accent-cyan); padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.8rem; font-weight: bold;">ENGINEERING</span>
+                    <span style="color: var(--text-muted); font-size: 0.9rem; padding-top: 0.2rem;">Oct 12, 2026</span>
+                </div>
+                <h3 style="font-size: 1.8rem; margin-bottom: 1rem; line-height: 1.3;">Why We Chose Flask and SQLite for Scalable Rapid Delivery</h3>
+                <p style="color: var(--text-muted); margin-bottom: 2rem; line-height: 1.6;">Building EduMind360 required agility. We bypassed heavy overhead systems like Django in favor of Flask's micro-architecture. By pairing it tightly with SQLAlchemy and a local SQLite layer, we achieved a modular microservice-like environment perfectly suited for academic AI prototypes.</p>
+                <a href="#" style="color: white; text-decoration: none; border-bottom: 1px solid white; padding-bottom: 2px;">Read Full Article</a>
+            </div>
+        </article>
+
+        <!-- Blog 2 -->
+        <article class="glass-panel animate-on-scroll" style="overflow: hidden; border-radius: 20px; transition-delay: 0.1s;">
+            <div style="height: 250px; background: url('https://images.unsplash.com/photo-1555949963-aa79dcee981c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80') center/cover;"></div>
+            <div style="padding: 2.5rem;">
+                <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                    <span style="background: rgba(79, 70, 229, 0.2); color: var(--accent-indigo); padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.8rem; font-weight: bold;">AI RESEARCH</span>
+                    <span style="color: var(--text-muted); font-size: 0.9rem; padding-top: 0.2rem;">Nov 03, 2026</span>
+                </div>
+                <h3 style="font-size: 1.8rem; margin-bottom: 1rem; line-height: 1.3;">Agentic Silencing: How We Prevent AI Hallucinations</h3>
+                <p style="color: var(--text-muted); margin-bottom: 2rem; line-height: 1.6;">Generative AI tends to ramble. In a strictly educational context, inaccurate data is dangerous. To solve this, our OpenRouter `system_messages` are hyper-constrained. The Quiz Agent is literally blocked from returning anything other than raw multiple-choice questions, ensuring high-fidelity extraction.</p>
+                <a href="#" style="color: white; text-decoration: none; border-bottom: 1px solid white; padding-bottom: 2px;">Read Full Article</a>
+            </div>
+        </article>
+
+        <!-- Blog 3 -->
+        <article class="glass-panel animate-on-scroll" style="overflow: hidden; border-radius: 20px; transition-delay: 0.2s;">
+            <div style="height: 250px; background: url('https://images.unsplash.com/photo-1434030216411-0b793f4b4173?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80') center/cover;"></div>
+            <div style="padding: 2.5rem;">
+                <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                    <span style="background: rgba(255, 0, 85, 0.2); color: #FF0055; padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.8rem; font-weight: bold;">PSYCHOLOGY</span>
+                    <span style="color: var(--text-muted); font-size: 0.9rem; padding-top: 0.2rem;">Dec 21, 2026</span>
+                </div>
+                <h3 style="font-size: 1.8rem; margin-bottom: 1rem; line-height: 1.3;">The Cognitive Load Theory & Automated Syllabus Engineering</h3>
+                <p style="color: var(--text-muted); margin-bottom: 2rem; line-height: 1.6;">How much can a human brain actually absorb in one hour? We trained our Study Planner Agent on the foundations of Sweller's Cognitive Load Theory. By structuring study plans into granular 3-day bursts, retention rates exponentially exceed traditional mass-cramming techniques.</p>
+                <a href="#" style="color: white; text-decoration: none; border-bottom: 1px solid white; padding-bottom: 2px;">Read Full Article</a>
+            </div>
+        </article>
+
+        <!-- Blog 4 -->
+        <article class="glass-panel animate-on-scroll" style="overflow: hidden; border-radius: 20px;">
+            <div style="height: 250px; background: url('https://images.unsplash.com/photo-1504639725590-34d0984388bd?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80') center/cover;"></div>
+            <div style="padding: 2.5rem;">
+                <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                    <span style="background: rgba(16, 185, 129, 0.2); color: #10B981; padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.8rem; font-weight: bold;">SECURITY</span>
+                    <span style="color: var(--text-muted); font-size: 0.9rem; padding-top: 0.2rem;">Jan 05, 2026</span>
+                </div>
+                <h3 style="font-size: 1.8rem; margin-bottom: 1rem; line-height: 1.3;">Werkzeug Scrypt Hashing & Production Level Cryptography</h3>
+                <p style="color: var(--text-muted); margin-bottom: 2rem; line-height: 1.6;">Student data protection is non-negotiable. With our latest update to the authentication infrastructure, all user passes are salted and hashed natively utilizing the Scrypt parameters, bypassing the vulnerable SHA-256 protocols completely, rendering the local database virtually impenetrable.</p>
+                <a href="#" style="color: white; text-decoration: none; border-bottom: 1px solid white; padding-bottom: 2px;">Read Full Article</a>
+            </div>
+        </article>
+
+    </div>
+</section>
+
+<!-- Frequently Asked Questions -->
+<section class="section-padding" style="background: rgba(30,41,59,0.2); border-top: 1px solid rgba(255,255,255,0.05);">
+    <div style="max-width: 900px; margin: auto;">
+        <h2 class="section-title animate-on-scroll" style="font-size: 3rem;">Executive FAQs</h2>
+        
+        <div class="glass-panel animate-on-scroll" style="padding: 2.5rem; margin-bottom: 1.5rem; transition-delay: 0.1s;">
+            <h3 style="font-size: 1.5rem; color: var(--accent-cyan);"><i class="fas fa-question-circle" style="margin-right: 15px;"></i> What makes this different from ChatGPT?</h3>
+            <p style="color: var(--text-muted); margin-top: 1rem; line-height: 1.6; font-size: 1.1rem;">While ChatGPT requires immense prompt engineering from the user to receive actionable educational data, EduMind360 handles the system orchestration mathematically in the backend. You just paste your transcript; we construct the underlying prompt layer automatically.</p>
+        </div>
+        
+        <div class="glass-panel animate-on-scroll" style="padding: 2.5rem; margin-bottom: 1.5rem; transition-delay: 0.2s;">
+            <h3 style="font-size: 1.5rem; color: var(--accent-cyan);"><i class="fas fa-project-diagram" style="margin-right: 15px;"></i> Can it scale to a fully managed production server?</h3>
+            <p style="color: var(--text-muted); margin-top: 1rem; line-height: 1.6; font-size: 1.1rem;">Yes. The application runs native WSGI by actively leveraging `waitress`. Waitress is a pure-Python WSGI server that functions effortlessly across POSIX and Windows infrastructures, eliminating Flask's default single-threaded developmental bottlenecks.</p>
+        </div>
+
+        <div class="glass-panel animate-on-scroll" style="padding: 2.5rem; transition-delay: 0.3s;">
+            <h3 style="font-size: 1.5rem; color: var(--accent-cyan);"><i class="fas fa-database" style="margin-right: 15px;"></i> Who owns the academic data generated?</h3>
+            <p style="color: var(--text-muted); margin-top: 1rem; line-height: 1.6; font-size: 1.1rem;">You do. Because we rely on the strictly local SQLite3 library interconnected with SQLAlchemy Object Relational Modeling, all analytics, study plans, and query logs belong statically inside your physical hardware's database file.</p>
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action Footer -->
+<section class="section-padding" style="text-align: center; position: relative;">
+  <div class="floating-orb orb-1" style="background: rgba(6, 182, 212, 0.15); width: 800px; height: 800px; left: 50%; transform: translateX(-50%); top: -200px;"></div>
+  <div class="animate-on-scroll" style="position: relative; z-index: 2; max-width: 800px; margin: auto;">
+      <h2 style="font-size: 4rem; margin-bottom: 2rem;">Stop Memorizing. Start Computing.</h2>
+      <p style="color: var(--text-muted); margin-bottom: 3rem; font-size: 1.3rem; line-height: 1.6;">The era of generic studying is terminating. Plug your performance metrics into EduMind360 today and allow raw processing power to optimize your academic trajectory.</p>
+      
+      {% if current_user.is_authenticated %}
+          <a href="/dashboard" class="btn-primary" style="padding: 1.2rem 4rem; font-size: 1.3rem;">Enter Dashboard</a>
+      {% else %}
+          <a href="/signup" class="btn-primary" style="padding: 1.2rem 4rem; font-size: 1.3rem;">Instantiate Account Now</a>
+      {% endif %}
+  </div>
+</section>
+{% endblock %}

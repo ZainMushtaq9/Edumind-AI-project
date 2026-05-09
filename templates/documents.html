@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section-padding" style="min-height:100vh;max-width:1200px;margin:auto;padding-top:120px;">
+  <div class="animate-on-scroll">
+    <h1 style="font-size:3rem;margin-bottom:1rem;">My Document Vault</h1>
+    <p style="color:var(--text-muted);margin-bottom:3rem;">Upload files here once, then reuse them across all agents individually, in grouped RAG searches, or as supporting documents beside a new upload.</p>
+
+    <div class="glass-panel" style="padding:2.5rem;margin-bottom:3rem;text-align:center;">
+      <h2 style="margin-bottom:1.5rem;color:var(--accent-cyan);"><i class="fas fa-cloud-upload-alt"></i> Upload New Material</h2>
+      <form action="/api/documents/upload" method="POST" enctype="multipart/form-data" style="display:flex;flex-direction:column;align-items:center;">
+        <input type="hidden" name="redirect_home" value="true">
+        <input type="file" name="file" required accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.txt,.md" style="margin-bottom:1.5rem;padding:1rem;border:1px dashed var(--accent-cyan);border-radius:10px;width:100%;max-width:400px;color:white;">
+        <button type="submit" class="btn-primary" style="padding:.8rem 3rem;">Upload and Index Document</button>
+      </form>
+      <p style="color:var(--text-muted);font-size:.8rem;margin-top:1rem;">Every uploaded file is chunked and indexed for RAG so it can support extraction, quiz generation, planning, and tutor answers.</p>
+    </div>
+
+    <hr style="border-color:rgba(255,255,255,.1);margin-bottom:3rem;">
+
+    <h2>Your Saved Vault</h2>
+    <div class="features-grid" style="margin-top:2rem;">
+      {% for doc in documents %}
+      <div class="feature-card glass-panel" style="display:flex;flex-direction:column;justify-content:space-between;padding:2rem;">
+        <div>
+          <i class="fas fa-file-alt" style="font-size:1.5rem;color:var(--accent-indigo);margin-bottom:1rem;"></i>
+          <h3 style="font-size:1.2rem;word-wrap:break-word;">{{ doc.filename }}</h3>
+          <p style="color:var(--text-muted);font-size:.8rem;">Uploaded: {{ doc.uploaded_at.strftime('%Y-%m-%d') }}</p>
+
+          {% if doc.embedding_status == 'indexed' %}
+          <p style="color:#10B981;font-size:.8rem;margin-top:.5rem;">Indexed for RAG · {{ doc.chunk_count }} chunks</p>
+          {% elif doc.embedding_status == 'processing' %}
+          <p style="color:#f59e0b;font-size:.8rem;margin-top:.5rem;">Indexing in progress...</p>
+          {% elif doc.embedding_status == 'error' %}
+          <p style="color:#ef4444;font-size:.8rem;margin-top:.5rem;">Indexing failed</p>
+          {% else %}
+          <p style="color:var(--text-muted);font-size:.8rem;margin-top:.5rem;">Pending indexing</p>
+          {% endif %}
+        </div>
+        <form action="/api/documents/delete/{{ doc.id }}" method="POST" style="margin-top:2rem;">
+          <button type="submit" class="btn-primary" style="background:rgba(255,0,85,.1);border:1px solid #FF0055;color:#FF0055;width:100%;"><i class="fas fa-trash-alt"></i> Delete</button>
+        </form>
+      </div>
+      {% else %}
+      <div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--text-muted);">
+        <i class="fas fa-folder-open" style="font-size:3rem;margin-bottom:1rem;opacity:.5;"></i>
+        <p>Your vault is empty. Upload a file above to start your RAG knowledge base.</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

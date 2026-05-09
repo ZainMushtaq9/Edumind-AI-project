@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section-padding" style="min-height: 80vh; display:flex; align-items:center; justify-content:center; padding-top: 100px;">
+    <div class="glass-panel animate-on-scroll" style="width: 100%; max-width: 450px; padding: 3rem; text-align: center;">
+        <h2 style="margin-bottom: 2rem;">Create Account</h2>
+        <form method="POST" action="/signup" onsubmit="return validatePasswordMatch()">
+            <!-- Full Name Field -->
+            <input type="text" name="name" class="input-area" placeholder="Full Name" required style="padding: 1rem;">
+            
+            <!-- Use email type to trigger native "@" and format validation -->
+            <input type="email" name="username" class="input-area" placeholder="Email Address (e.g. you@gmail.com)" required style="padding: 1rem;">
+            
+            <div style="position: relative; margin-bottom: 1rem;">
+                <input type="password" id="pass" name="password" class="input-area" placeholder="Choose a Password" required style="padding: 1rem; margin-bottom:0;" 
+                       pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[\W_]).{6,}" 
+                       title="Must contain at least 6 characters, one number, one uppercase, one lowercase, and one special character">
+                <i class="fas fa-eye" id="togglePass" style="position:absolute; right:15px; top:18px; color:var(--text-muted); cursor:pointer;" onclick="toggleVisibility('pass', 'togglePass')"></i>
+            </div>
+            
+            <div style="position: relative;">
+                <input type="password" id="confirmPass" class="input-area" placeholder="Confirm Password" required style="padding: 1rem;" onkeyup="checkMatch()">
+                <i class="fas fa-eye" id="toggleConfirm" style="position:absolute; right:15px; top:18px; color:var(--text-muted); cursor:pointer;" onclick="toggleVisibility('confirmPass', 'toggleConfirm')"></i>
+            </div>
+
+            <p id="matchMsg" style="text-align: left; font-size: 0.8rem; margin-top: -10px; margin-bottom: 15px;"></p>
+
+            <button type="submit" class="btn-primary" style="width: 100%; padding: 1rem; margin-top: 0.5rem;" id="submitBtn">Sign Up</button>
+        </form>
+        <p style="margin-top: 2rem; color: var(--text-muted);">Already have an account? <a href="/login" style="color: var(--accent-cyan);">Login</a></p>
+    </div>
+</section>
+
+<script>
+function toggleVisibility(inputId, iconId) {
+    var input = document.getElementById(inputId);
+    var icon = document.getElementById(iconId);
+    if (input.type === "password") {
+        input.type = "text";
+        icon.classList.remove("fa-eye");
+        icon.classList.add("fa-eye-slash");
+    } else {
+        input.type = "password";
+        icon.classList.remove("fa-eye-slash");
+        icon.classList.add("fa-eye");
+    }
+}
+
+function checkMatch() {
+    var p1 = document.getElementById('pass').value;
+    var p2 = document.getElementById('confirmPass').value;
+    var msg = document.getElementById('matchMsg');
+    
+    if (p2.length === 0) {
+        msg.innerHTML = "";
+        return;
+    }
+    
+    if (p1 === p2) {
+        msg.style.color = "var(--accent-cyan)";
+        msg.innerHTML = "Passwords match <i class='fas fa-check'></i>";
+    } else {
+        msg.style.color = "#FF0055";
+        msg.innerHTML = "Passwords do not match <i class='fas fa-times'></i>";
+    }
+}
+
+function validatePasswordMatch() {
+    var p1 = document.getElementById('pass').value;
+    var p2 = document.getElementById('confirmPass').value;
+    if (p1 !== p2) {
+        alert("Passwords do not match!");
+        return false;
+    }
+    return true;
+}
+</script>
+{% endblock %}

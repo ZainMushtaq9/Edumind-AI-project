@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section-padding" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding-top:120px;padding-bottom:60px;">
+  <div class="glass-panel animate-on-scroll" style="max-width:820px;width:100%;padding:3.5rem 3rem;">
+    <div style="text-align:center;margin-bottom:2.5rem;">
+      <i class="fas fa-file-pdf" style="font-size:3rem;color:var(--accent-cyan);margin-bottom:1rem;"></i>
+      <h2>Data Extraction Agent</h2>
+      <p style="color:var(--text-muted);">Upload a messy file, add supporting documents if needed, and turn everything into a cleaner study-ready report.</p>
+    </div>
+
+    <label style="color:var(--text-muted);font-size:.85rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;">Input Source</label>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin:.75rem 0 1.75rem;">
+      <button class="input-type-btn active" id="btn-document" onclick="switchInput('document')"><i class="fas fa-file-alt"></i><br>Document</button>
+      <button class="input-type-btn" id="btn-online" onclick="switchInput('online')"><i class="fas fa-globe"></i><br>Online Topic</button>
+      <button class="input-type-btn" id="btn-text" onclick="switchInput('text')"><i class="fas fa-keyboard"></i><br>Paste Text</button>
+    </div>
+
+    <div id="panel-document">
+      <div style="border:2px dashed var(--accent-cyan);padding:2rem;border-radius:10px;margin-bottom:1rem;position:relative;text-align:center;cursor:pointer;transition:.2s;">
+        <input type="file" id="extractFile" accept=".pdf,.png,.jpg,.jpeg,.docx,.txt,.md" style="position:absolute;width:100%;height:100%;top:0;left:0;opacity:0;cursor:pointer;">
+        <i class="fas fa-cloud-upload-alt" style="color:var(--accent-cyan);font-size:2rem;margin-bottom:.5rem;"></i>
+        <h4 id="extractFileDisplay" style="color:white;margin:0;">Drag and drop or click to upload</h4>
+        <p style="color:var(--text-muted);font-size:.8rem;margin:.5rem 0 0;">PDF, scanned images, handwritten notes, Word (.docx), text, and markdown</p>
+      </div>
+
+      <p style="color:var(--text-muted);text-align:center;font-size:.8rem;font-weight:bold;margin:.5rem 0;">OR ADD SUPPORTING DOCUMENTS FROM VAULT</p>
+      <div class="vault-doc-panel">
+        <p class="vault-doc-help">Use one saved document, several together, or combine them with the new upload above. Indexed files use RAG immediately, and non-indexed files fall back to direct text.</p>
+        {% for doc in documents %}
+        <label class="vault-doc-option">
+          <input type="checkbox" name="document_ids" value="{{ doc.id }}">
+          <span>
+            <span class="vault-doc-name">{{ doc.filename }}</span>
+            <span class="vault-doc-meta">
+              {% if doc.embedding_status == 'indexed' %}
+                Indexed for RAG · {{ doc.chunk_count }} chunks
+              {% elif doc.embedding_status == 'processing' %}
+                Indexing in progress
+              {% elif doc.embedding_status == 'error' %}
+                Indexing failed, direct text fallback only
+              {% else %}
+                Pending indexing, direct text fallback only
+              {% endif %}
+            </span>
+          </span>
+        </label>
+        {% else %}
+        <div class="vault-doc-empty">No saved documents yet. Upload a file above to start the knowledge base.</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div id="panel-online" style="display:none;">
+      <input type="text" class="input-area" id="onlineTopic" placeholder="e.g. Photosynthesis, Newton's Laws, French Revolution">
+      <p style="color:var(--text-muted);font-size:.8rem;margin:.5rem 0;">Content will be pulled from the model's general knowledge for a clean summary.</p>
+    </div>
+
+    <div id="panel-text" style="display:none;">
+      <textarea class="input-area" id="textContent" rows="5" placeholder="Paste the unordered text here..."></textarea>
+    </div>
+
+    <input type="text" class="input-area" id="extractInstruction" style="margin-top:1rem;" placeholder="Instruction (e.g. turn this into a feasible study brief and highlight weak areas)">
+    <button class="btn-primary" style="width:100%;margin-top:1.25rem;" onclick="processExtract()"><i class="fas fa-magic" style="margin-right:.5rem;"></i>Extract Data</button>
+
+    <div id="loading" style="display:none;margin-top:20px;color:var(--accent-cyan);text-align:center;">
+      <i class="fas fa-spinner fa-spin"></i> Agent is extracting data...
+    </div>
+
+    <div id="results" class="glass-panel" style="display:none;margin-top:2rem;padding:2.5rem;">
+      <div id="pdf-export-zone" class="result-content-box" style="background:white;color:black;padding:2rem;border-radius:8px;">
+        <h3 style="color:var(--accent-cyan);text-align:center;border-bottom:2px solid var(--accent-cyan);padding-bottom:1rem;margin-bottom:2rem;">
+          <i class="fas fa-file-pdf"></i> Data Extraction Report
+        </h3>
+        <div id="extractOut" style="text-align:left;line-height:1.7;"></div>
+      </div>
+      <button class="btn-primary" style="width:100%;margin-top:2rem;background:linear-gradient(135deg,#06b6d4,#4f46e5);" onclick="exportPDF('pdf-export-zone','edumind_extraction.pdf')">
+        <i class="fas fa-download"></i> Download as PDF
+      </button>
+      <div style="text-align:center;margin-top:2rem;">
+        <a href="/quiz_page" class="btn-primary" style="background:var(--bg-secondary);">Proceed to Quiz <i class="fas fa-arrow-right"></i></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.input-type-btn { background:var(--bg-secondary);color:var(--text-muted);border:2px solid transparent;border-radius:10px;padding:1rem .5rem;font-size:.85rem;cursor:pointer;transition:all .2s;font-family:inherit;line-height:1.6; }
+.input-type-btn:hover { border-color:var(--accent-cyan);color:white; }
+.input-type-btn.active { border-color:var(--accent-cyan);background:rgba(6,182,212,.15);color:white; }
+</style>
+
+<script>
+let currentInputType = 'document';
+
+function switchInput(type) {
+  currentInputType = type;
+  ['document', 'online', 'text'].forEach((panelType) => {
+    document.getElementById('panel-' + panelType).style.display = panelType === type ? '' : 'none';
+    document.getElementById('btn-' + panelType).classList.toggle('active', panelType === type);
+  });
+}
+
+document.getElementById('extractFile').addEventListener('change', function(e) {
+  const name = e.target.files[0] ? e.target.files[0].name : 'Drag and drop or click to upload';
+  document.getElementById('extractFileDisplay').innerText = name;
+  document.getElementById('extractFileDisplay').style.color = 'var(--accent-cyan)';
+});
+
+async function processExtract() {
+  const inst = document.getElementById('extractInstruction').value;
+  const fullInstruction = inst ? inst : '';
+
+  document.getElementById('loading').style.display = 'block';
+  document.getElementById('results').style.display = 'none';
+
+  try {
+    let fd = new FormData();
+    fd.append('input_type', currentInputType);
+    fd.append('instruction', fullInstruction);
+
+    if (currentInputType === 'text') {
+      const text = document.getElementById('textContent').value;
+      if (!text) { alert('Please paste some text.'); return; }
+      fd.append('text_content', text);
+    } else if (currentInputType === 'online') {
+      const topic = document.getElementById('onlineTopic').value;
+      if (!topic) { alert('Please enter a topic.'); return; }
+      fd.append('online_topic', topic);
+    } else {
+      const selectedDocIds = Array.from(document.querySelectorAll('input[name="document_ids"]:checked')).map((input) => input.value);
+      const file = document.getElementById('extractFile').files[0];
+      if (!selectedDocIds.length && !file) { alert('Please upload a file or select at least one supporting document.'); return; }
+      selectedDocIds.forEach((docId) => fd.append('document_ids', docId));
+      if (file) fd.append('file', file);
+    }
+
+    let res = await fetch('/api/extract', { method: 'POST', body: fd });
+    let data = await res.json();
+    if (data.error) throw new Error(data.error);
+
+    localStorage.setItem('edumind_pipeline_data', data.extraction);
+    document.getElementById('extractOut').innerHTML = marked.parse(data.extraction);
+    document.getElementById('results').style.display = 'block';
+    document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+  } catch(e) {
+    alert('Error: ' + e.message);
+  } finally {
+    document.getElementById('loading').style.display = 'none';
+  }
+}
+
+function exportPDF(id, filename) {
+  html2pdf().set({ margin:.5, filename, image:{type:'jpeg',quality:.98}, html2canvas:{scale:2}, jsPDF:{unit:'in',format:'letter',orientation:'portrait'} }).from(document.getElementById(id)).save();
+}
+</script>
+
+<style>
+.result-content-box { background:white;color:#1a1a2e;padding:2rem;border-radius:8px;overflow-x:auto;word-wrap:break-word;overflow-wrap:break-word; }
+.result-content-box pre, .result-content-box code { white-space:pre-wrap;word-break:break-all;max-width:100%; }
+</style>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section-padding" style="min-height: 80vh; display:flex; align-items:center; justify-content:center; padding-top: 100px;">
+    <div class="glass-panel animate-on-scroll" style="width: 100%; max-width: 450px; padding: 3rem; text-align: center;">
+        <h2 style="margin-bottom: 2rem;">Welcome Back</h2>
+        <form method="POST" action="/login">
+            <input type="text" name="username" class="input-area" placeholder="Username" required style="padding: 1rem;">
+            <input type="password" name="password" class="input-area" placeholder="Password" required style="padding: 1rem;">
+            <button type="submit" class="btn-primary" style="width: 100%; padding: 1rem; margin-top: 1rem;">Login</button>
+        </form>
+        <p style="margin-top: 2rem; color: var(--text-muted);">Don't have an account? <a href="/signup" style="color: var(--accent-cyan);">Sign Up</a></p>
+    </div>
+</section>
+{% endblock %}

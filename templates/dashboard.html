@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section-padding" style="min-height:100vh;max-width:1200px;margin:auto;padding-top:120px;">
+  <div class="animate-on-scroll">
+    <h1 style="font-size:3rem;margin-bottom:1rem;">Welcome Back, {{ current_user.name or current_user.username }}!</h1>
+    <p style="color:var(--text-muted);margin-bottom:3rem;">Your workspace now supports single-document RAG, grouped supporting documents, and fresh uploads across all agents.</p>
+
+    <div class="features-grid">
+      <div class="feature-card glass-panel" style="padding:2rem 1rem;">
+        <i class="fas fa-file-invoice size-2x" style="color:var(--accent-indigo);"></i>
+        <h3 style="font-size:1.2rem;">Total Reports</h3>
+        <h1 style="font-size:2.5rem;margin-top:0.5rem;">{{ reports|length }}</h1>
+        <a href="/extract_page" style="color:var(--accent-indigo);font-size:0.9rem;">Extract More</a>
+      </div>
+
+      <div class="feature-card glass-panel" style="padding:2rem 1rem;">
+        <i class="fas fa-brain size-2x" style="color:var(--accent-cyan);"></i>
+        <h3 style="font-size:1.2rem;">Generated Quizzes</h3>
+        <h1 style="font-size:2.5rem;margin-top:0.5rem;">{{ quizzes|length }}</h1>
+        <a href="/quiz_page" style="color:var(--accent-cyan);font-size:0.9rem;">Take New Quiz</a>
+      </div>
+
+      <div class="feature-card glass-panel" style="padding:2rem 1rem;">
+        <i class="fas fa-calendar-check size-2x" style="color:#FF0055;"></i>
+        <h3 style="font-size:1.2rem;">Active Plans</h3>
+        <h1 style="font-size:2.5rem;margin-top:0.5rem;">{{ plans|length }}</h1>
+        <a href="/planner_page" style="color:#FF0055;font-size:0.9rem;">View Planner</a>
+      </div>
+
+      <div class="feature-card glass-panel" style="padding:2rem 1rem;">
+        <i class="fas fa-database size-2x" style="color:#10B981;"></i>
+        <h3 style="font-size:1.2rem;">Indexed Documents</h3>
+        <h1 style="font-size:2.5rem;margin-top:0.5rem;">{{ docs|selectattr('embedding_status','equalto','indexed')|list|length }}</h1>
+        <a href="/documents" style="color:#10B981;font-size:0.9rem;">Open Vault</a>
+      </div>
+    </div>
+
+    <div style="margin-top:4rem;" class="glass-panel">
+      <div style="padding:2rem;">
+        <h2>Recent Activity</h2>
+        <hr style="border-color:rgba(255,255,255,0.1);margin:1rem 0;">
+
+        {% if reports|length > 0 %}
+        <p style="color:var(--text-muted);"><i class="fas fa-clock" style="color:var(--accent-cyan);"></i> You created extracted material that can now be reused as RAG context in the other agents.</p>
+        <hr style="border-color:rgba(255,255,255,0.1);margin:1rem 0;">
+        {% endif %}
+
+        {% if docs|selectattr('embedding_status','equalto','indexed')|list|length > 0 %}
+        <p style="color:var(--text-muted);"><i class="fas fa-book-open" style="color:#10B981;"></i> {{ docs|selectattr('embedding_status','equalto','indexed')|list|length }} document(s) are ready for grouped retrieval and supporting-context use.</p>
+        <hr style="border-color:rgba(255,255,255,0.1);margin:1rem 0;">
+        {% endif %}
+
+        {% if chat %}
+        <p style="color:var(--text-muted);"><i class="fas fa-comment-alt" style="color:var(--accent-indigo);"></i> Latest tutor question: "{{ chat.query[0:50] }}..."</p>
+        <hr style="border-color:rgba(255,255,255,0.1);margin:1rem 0;">
+        {% endif %}
+
+        {% if reports|length == 0 and not chat %}
+        <p style="color:var(--text-muted);text-align:center;">No activity yet. Start by uploading documents or extracting a messy file into structured study material.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

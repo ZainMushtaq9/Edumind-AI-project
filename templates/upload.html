@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section-padding" style="min-height: 100vh; display:flex; align-items:center; justify-content:center; padding-top: 100px;">
+    
+    <div class="glass-panel animate-on-scroll" style="max-width: 600px; width:100%; padding: 4rem 3rem; text-align: center;">
+        <i class="fas fa-cloud-upload-alt size-3x" style="font-size: 4rem; color: var(--accent-cyan); margin-bottom: 2rem;"></i>
+        <h2>Upload Test Report</h2>
+        <p style="color: var(--text-muted); margin-bottom: 2rem; margin-top: 1rem;">Paste your report text below to trigger the Data Extraction & Quiz Generation Agents.</p>
+
+        <textarea class="input-area" id="reportData" rows="6" placeholder="Format: Subject Name - Marks / Total (e.g. Mathematics - 40/100)"></textarea>
+        
+        <input type="text" class="input-area" id="customInstruction" placeholder="Optional Instruction (e.g. Focus on finding 3 weak topics)">
+
+        <button class="btn-primary" style="width: 100%; margin-top: 1rem;" onclick="processReport()">Analyze via Agents</button>
+
+        <div id="loading" style="display:none; margin-top:20px; color: var(--accent-cyan);">
+             <i class="fas fa-spinner fa-spin"></i> Agents are processing... please wait (takes ~15s using free tier)
+        </div>
+
+        <div id="results" style="margin-top: 2rem; text-align: left; display: none;">
+            <h3 style="color:var(--accent-cyan);">Extracted Data:</h3>
+            <pre class="input-area" id="extractOut"></pre>
+            
+            <h3 style="color:var(--accent-indigo); margin-top:1rem;">Generated Quizzes:</h3>
+            <pre class="input-area" id="quizOut"></pre>
+            
+            <h3 style="color:#FF0055; margin-top:1rem;">Study Plan:</h3>
+            <pre class="input-area" id="planOut"></pre>
+        </div>
+    </div>
+
+</section>
+
+<script>
+async function processReport() {
+    const text = document.getElementById('reportData').value;
+    const inst = document.getElementById('customInstruction').value;
+    
+    if(!text) { alert("Please enter some report text"); return; }
+    
+    document.getElementById('loading').style.display = 'block';
+    document.getElementById('results').style.display = 'none';
+
+    try {
+        // 1. Extract Agent
+        let extRes = await fetch('/api/extract', {
+            method: 'POST', body: JSON.stringify({report_text: text, instruction: inst}),
+            headers: {'Content-Type': 'application/json'}
+        });
+        let extData = await extRes.json();
+        document.getElementById('extractOut').innerText = extData.extraction;
+
+        // 2. Quiz Agent
+        let quizRes = await fetch('/api/quiz', {
+            method: 'POST', body: JSON.stringify({weak_topics: extData.extraction, instruction: inst}),
+            headers: {'Content-Type': 'application/json'}
+        });
+        let quizData = await quizRes.json();
+        document.getElementById('quizOut').innerText = quizData.quiz;
+
+        // 3. Plan Agent
+        let planRes = await fetch('/api/study_plan', {
+            method: 'POST', body: JSON.stringify({performance_data: extData.extraction, instruction: inst}),
+            headers: {'Content-Type': 'application/json'}
+        });
+        let planData = await planRes.json();
+        document.getElementById('planOut').innerText = planData.study_plan;
+
+        document.getElementById('results').style.display = 'block';
+    } catch(e) {
+        alert("Error calling agents.");
+    } finally {
+        document.getElementById('loading').style.display = 'none';
+    }
+}
+</script>
+{% endblock %}
